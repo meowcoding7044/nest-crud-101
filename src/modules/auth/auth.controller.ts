@@ -24,13 +24,13 @@ export class AuthController {
   @Post('register')
   async register(@Body() dto: RegisterDto) {
     console.log('register dto : ', dto);
-    return this.auth.register(dto.username, dto.password);
+    return this.auth.register(dto.email, dto.password);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(@Body() dto: LoginDto) {
-    return this.auth.login(dto.username, dto.password);
+    return this.auth.login(dto.email, dto.password);
   }
 
   @Post('refresh')

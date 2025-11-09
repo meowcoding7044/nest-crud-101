@@ -7,8 +7,8 @@ export class InMemoryUsersRepository implements IUsersRepository {
   async create(user: UserModel): Promise<void> {
     this.users.set(user.id, user);
   }
-  async findByUsername(username: string): Promise<UserModel | null> {
-    for (const u of this.users.values()) if (u.username === username) return u;
+  async findByUsername(email: string): Promise<UserModel | null> {
+    for (const u of this.users.values()) if (u.email === email) return u;
     return null;
   }
   async findById(id: string): Promise<UserModel | null> {

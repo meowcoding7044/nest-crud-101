@@ -17,22 +17,23 @@ export class AuthService {
   finds() {
     return this.usersRepo.finds();
   }
-  async register(username: string, password: string) {
-    const existing = await this.usersRepo.findByUsername(username);
+  async register(email: string, password: string) {
+    const existing = await this.usersRepo.findByUsername(email);
     if (existing) throw new BadRequestException('username taken');
     const hash = await bcrypt.hash(password, 10);
-    const user = new UserModel(uuidv4(), username, hash);
+    const user = new UserModel(uuidv4(), email, hash);
     await this.usersRepo.create(user);
-    return { id: user.id, username: user.username };
+    return { id: user.id, email: user.email };
   }
-  async login(username: string, password: string) {
-    const user = await this.usersRepo.findByUsername(username);
+  async login(email: string, password: string) {
+    
+    const user = await this.usersRepo.findByUsername(email);
     if (!user) throw new BadRequestException('invalid credentials');
     const ok = await bcrypt.compare(password, user.passwordHash);
     if (!ok) throw new BadRequestException('invalid credentials');
     const payload = {
       sub: user.id,
-      username: user.username,
+      email: user.email,
       roles: user.roles,
     };
     const accessToken = await this.jwtService.signAsync(payload, {
@@ -53,7 +54,7 @@ export class AuthService {
     await this.refreshStore.save(newRefresh, user.id);
     const payload = {
       sub: user.id,
-      username: user.username,
+      email: user.email,
       roles: user.roles,
     };
     const accessToken = this.jwtService.signAsync(payload, {
